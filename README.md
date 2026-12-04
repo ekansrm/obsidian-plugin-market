@@ -1,12 +1,12 @@
-# Obsidian Plugin Market
+# Local Market Installer
 
-Install and update plugins from a local Obsidian plugin market by scanning a QR code.
+Install and update plugins from a local plugin market by scanning a QR code.
 
 [简体中文](README.zh-CN.md)
 
 ## What it does
 
-Obsidian Plugin Market is an installer plugin. It reads an install link from a QR
+Local Market Installer is an installer plugin. It reads an install link from a QR
 code or from the clipboard, downloads the selected plugin from a local market, and
 writes it into the current vault.
 
@@ -24,15 +24,15 @@ writes it into the current vault.
 After the plugin is listed:
 
 1. Open **Settings → Community plugins → Browse**.
-2. Search for **Obsidian Plugin Market**.
+2. Search for **Local Market Installer**.
 3. Select **Install**, then **Enable**.
 
 ### Manual install
 
 1. Download `main.js`, `manifest.json`, and `styles.css` from the matching GitHub release.
 2. Put them in `<vault>/.obsidian/plugins/local-plugin-market/`.
-3. Reload Obsidian and enable **Obsidian Plugin Market** in the community plugins settings.
-4. Run **Obsidian Plugin Market: Scan and install plugin** from the command palette.
+3. Reload Obsidian and enable **Local Market Installer** in the community plugins settings.
+4. Run **扫码安装插件** (Scan and install plugin) from the command palette.
 
 ## Usage
 

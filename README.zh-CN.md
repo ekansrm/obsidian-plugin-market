@@ -1,4 +1,4 @@
-# Obsidian Plugin Market 安装器
+# Local Market Installer
 
 这是一个装在 Obsidian 里的扫码安装器。它读取本机插件市场页面上的二维码或安装链接，把对应插件下载、校验并写入当前 vault 的 `.obsidian/plugins/<id>/`。
 
@@ -9,7 +9,7 @@
 1. 在市场页面点击「下载安装器 zip」，或直接访问 `/api/installer/archive`。
 2. 解压 zip，得到 `local-plugin-market/` 文件夹。
 3. 把整个文件夹放进当前 vault 的 `.obsidian/plugins/`。
-4. 在 Obsidian 设置 → 第三方插件中重载插件列表，然后启用 `Obsidian Plugin Market`。
+4. 在 Obsidian 设置 → 第三方插件中重载插件列表，然后启用 `Local Market Installer`。
 5. 在命令面板运行「扫码安装插件」。
 
 ## 使用

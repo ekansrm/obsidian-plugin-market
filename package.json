@@ -1,6 +1,6 @@
 {
   "name": "obsidian-plugin-market",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "scripts": {
     "build": "node dev/build.mjs",
