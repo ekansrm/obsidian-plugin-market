@@ -10223,6 +10223,9 @@ var InstallModal = class extends import_obsidian.Modal {
     this.cameraStream = null;
     this.cameraTimer = null;
     this.cameraContainer = null;
+    this.cameraSlot = null;
+    this.cameraGeneration = 0;
+    this.skipAutoScan = false;
     this.busy = false;
   }
   onOpen() {
@@ -10231,6 +10234,7 @@ var InstallModal = class extends import_obsidian.Modal {
     this.renderScan();
   }
   openWithLink(url) {
+    this.skipAutoScan = true;
     this.open();
     window.setTimeout(() => {
       void this.handleLink(url);
@@ -10238,6 +10242,7 @@ var InstallModal = class extends import_obsidian.Modal {
   }
   onClose() {
     this.stopCamera();
+    this.cameraSlot = null;
     this.contentEl.empty();
   }
   setStatus(message, kind = "normal") {
@@ -10259,9 +10264,10 @@ var InstallModal = class extends import_obsidian.Modal {
     this.stopCamera();
     this.contentEl.empty();
     this.statusEl = null;
+    this.cameraSlot = this.contentEl.createDiv({ cls: "opm-camera-slot" });
     this.contentEl.createEl("p", {
       cls: "opm-lead",
-      text: "\u7528\u7CFB\u7EDF\u76F8\u673A\u626B\u63CF\u5E02\u573A\u4E8C\u7EF4\u7801\u4F1A\u76F4\u63A5\u6253\u5F00 Obsidian\uFF1B\u4E5F\u53EF\u4EE5\u5728\u8FD9\u91CC\u62CD\u7167\u3001\u4F7F\u7528\u6444\u50CF\u5934\u6216\u7C98\u8D34\u94FE\u63A5\u3002"
+      text: "\u5C06\u4E8C\u7EF4\u7801\u653E\u5165\u53D6\u666F\u6846\uFF0C\u8BC6\u522B\u540E\u4F1A\u81EA\u52A8\u7EE7\u7EED\uFF1B\u4E5F\u53EF\u4EE5\u62CD\u7167\u3001\u9009\u56FE\u6216\u7C98\u8D34\u94FE\u63A5\u3002"
     });
     const actions = this.contentEl.createDiv({ cls: "opm-actions" });
     const fileInput = actions.createEl("input");
@@ -10278,14 +10284,14 @@ var InstallModal = class extends import_obsidian.Modal {
       }
     });
     const photoButton = actions.createEl("button", {
-      cls: "mod-cta",
-      text: "\u62CD\u7167\u626B\u63CF"
+      text: "\u62CD\u7167 / \u9009\u56FE"
     });
     photoButton.type = "button";
     photoButton.addEventListener("click", () => fileInput.click());
-    if (import_obsidian.Platform.isDesktopApp && "mediaDevices" in navigator) {
+    if ("mediaDevices" in navigator) {
       const cameraButton = actions.createEl("button", {
-        text: "\u4F7F\u7528\u6444\u50CF\u5934"
+        cls: "mod-cta",
+        text: "\u542F\u52A8\u626B\u7801"
       });
       cameraButton.type = "button";
       cameraButton.addEventListener("click", () => {
@@ -10312,6 +10318,16 @@ var InstallModal = class extends import_obsidian.Modal {
     });
     this.statusEl = this.contentEl.createEl("p", { cls: "opm-status" });
     this.setStatus(message);
+    if (!this.skipAutoScan) {
+      this.startScannerIfAvailable();
+    }
+    this.skipAutoScan = false;
+  }
+  startScannerIfAvailable() {
+    if (!("mediaDevices" in navigator)) {
+      return;
+    }
+    void this.startCamera();
   }
   async handlePhoto(file) {
     if (this.busy) {
@@ -10354,6 +10370,7 @@ var InstallModal = class extends import_obsidian.Modal {
     var _a;
     this.stopCamera();
     this.contentEl.empty();
+    this.cameraSlot = null;
     this.statusEl = null;
     const { detail } = prepared;
     const title = this.contentEl.createEl("h3", { text: detail.name });
@@ -10409,6 +10426,7 @@ var InstallModal = class extends import_obsidian.Modal {
   async install(prepared) {
     this.stopCamera();
     this.contentEl.empty();
+    this.cameraSlot = null;
     this.statusEl = null;
     this.contentEl.createEl("h3", { text: `${actionLabel(prepared.action)} ${prepared.detail.name}` });
     this.contentEl.createEl("p", {
@@ -10457,18 +10475,34 @@ var InstallModal = class extends import_obsidian.Modal {
     close.addEventListener("click", () => this.close());
   }
   async startCamera() {
+    const slot = this.cameraSlot;
+    if (!slot) {
+      return;
+    }
     this.stopCamera();
-    const container = this.contentEl.createDiv({ cls: "opm-camera" });
+    const generation = this.cameraGeneration;
+    const container = slot.createDiv({ cls: "opm-camera" });
     this.cameraContainer = container;
     const video = container.createEl("video", { cls: "opm-video" });
     video.autoplay = true;
     video.muted = true;
     video.playsInline = true;
+    container.createDiv({ cls: "opm-scan-frame" });
+    container.createDiv({
+      cls: "opm-scan-hint",
+      text: "\u5C06\u4E8C\u7EF4\u7801\u653E\u5165\u6846\u5185"
+    });
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
         video: { facingMode: { ideal: "environment" } },
         audio: false
       });
+      if (generation !== this.cameraGeneration || !this.cameraContainer) {
+        for (const track of stream.getTracks()) {
+          track.stop();
+        }
+        return;
+      }
       this.cameraStream = stream;
       video.srcObject = stream;
       await video.play();
@@ -10500,12 +10534,16 @@ var InstallModal = class extends import_obsidian.Modal {
       };
       tick();
     } catch (error) {
+      if (generation !== this.cameraGeneration) {
+        return;
+      }
       this.stopCamera();
       new import_obsidian.Notice(`\u65E0\u6CD5\u6253\u5F00\u6444\u50CF\u5934\uFF1A${messageOf(error)}`);
-      this.setStatus("\u6444\u50CF\u5934\u4E0D\u53EF\u7528\uFF0C\u8BF7\u6539\u7528\u62CD\u7167\u626B\u63CF\u6216\u7C98\u8D34\u94FE\u63A5\u3002", "error");
+      this.setStatus("\u6444\u50CF\u5934\u4E0D\u53EF\u7528\uFF0C\u8BF7\u6539\u7528\u62CD\u7167\u3001\u9009\u56FE\u6216\u7C98\u8D34\u94FE\u63A5\u3002", "error");
     }
   }
   stopCamera() {
+    this.cameraGeneration += 1;
     if (this.cameraTimer !== null) {
       window.clearTimeout(this.cameraTimer);
       this.cameraTimer = null;

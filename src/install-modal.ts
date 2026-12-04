@@ -1,4 +1,4 @@
-import { Modal, Notice, Platform } from 'obsidian';
+import { Modal, Notice } from 'obsidian';
 import type { App } from 'obsidian';
 import jsQR from 'jsqr';
 import { parseInstallLink } from './install-link';
@@ -67,6 +67,9 @@ export class InstallModal extends Modal {
   private cameraStream: MediaStream | null = null;
   private cameraTimer: number | null = null;
   private cameraContainer: HTMLElement | null = null;
+  private cameraSlot: HTMLElement | null = null;
+  private cameraGeneration = 0;
+  private skipAutoScan = false;
   private busy = false;
 
   constructor(
@@ -83,6 +86,7 @@ export class InstallModal extends Modal {
   }
 
   openWithLink(url: string): void {
+    this.skipAutoScan = true;
     this.open();
     window.setTimeout(() => {
       void this.handleLink(url);
@@ -91,6 +95,7 @@ export class InstallModal extends Modal {
 
   onClose(): void {
     this.stopCamera();
+    this.cameraSlot = null;
     this.contentEl.empty();
   }
 
@@ -115,10 +120,11 @@ export class InstallModal extends Modal {
     this.stopCamera();
     this.contentEl.empty();
     this.statusEl = null;
+    this.cameraSlot = this.contentEl.createDiv({ cls: 'opm-camera-slot' });
 
     this.contentEl.createEl('p', {
       cls: 'opm-lead',
-      text: '用系统相机扫描市场二维码会直接打开 Obsidian；也可以在这里拍照、使用摄像头或粘贴链接。',
+      text: '将二维码放入取景框，识别后会自动继续；也可以拍照、选图或粘贴链接。',
     });
 
     const actions = this.contentEl.createDiv({ cls: 'opm-actions' });
@@ -137,15 +143,15 @@ export class InstallModal extends Modal {
     });
 
     const photoButton = actions.createEl('button', {
-      cls: 'mod-cta',
-      text: '拍照扫描',
+      text: '拍照 / 选图',
     });
     photoButton.type = 'button';
     photoButton.addEventListener('click', () => fileInput.click());
 
-    if (Platform.isDesktopApp && 'mediaDevices' in navigator) {
+    if ('mediaDevices' in navigator) {
       const cameraButton = actions.createEl('button', {
-        text: '使用摄像头',
+        cls: 'mod-cta',
+        text: '启动扫码',
       });
       cameraButton.type = 'button';
       cameraButton.addEventListener('click', () => {
@@ -174,6 +180,18 @@ export class InstallModal extends Modal {
 
     this.statusEl = this.contentEl.createEl('p', { cls: 'opm-status' });
     this.setStatus(message);
+
+    if (!this.skipAutoScan) {
+      this.startScannerIfAvailable();
+    }
+    this.skipAutoScan = false;
+  }
+
+  private startScannerIfAvailable(): void {
+    if (!('mediaDevices' in navigator)) {
+      return;
+    }
+    void this.startCamera();
   }
 
   private async handlePhoto(file: File): Promise<void> {
@@ -220,6 +238,7 @@ export class InstallModal extends Modal {
   private renderConfirm(prepared: PreparedInstall): void {
     this.stopCamera();
     this.contentEl.empty();
+    this.cameraSlot = null;
     this.statusEl = null;
 
     const { detail } = prepared;
@@ -283,6 +302,7 @@ export class InstallModal extends Modal {
   private async install(prepared: PreparedInstall): Promise<void> {
     this.stopCamera();
     this.contentEl.empty();
+    this.cameraSlot = null;
     this.statusEl = null;
     this.contentEl.createEl('h3', { text: `${actionLabel(prepared.action)} ${prepared.detail.name}` });
     this.contentEl.createEl('p', {
@@ -335,19 +355,36 @@ export class InstallModal extends Modal {
   }
 
   private async startCamera(): Promise<void> {
+    const slot = this.cameraSlot;
+    if (!slot) {
+      return;
+    }
+
     this.stopCamera();
-    const container = this.contentEl.createDiv({ cls: 'opm-camera' });
+    const generation = this.cameraGeneration;
+    const container = slot.createDiv({ cls: 'opm-camera' });
     this.cameraContainer = container;
     const video = container.createEl('video', { cls: 'opm-video' });
     video.autoplay = true;
     video.muted = true;
     video.playsInline = true;
+    container.createDiv({ cls: 'opm-scan-frame' });
+    container.createDiv({
+      cls: 'opm-scan-hint',
+      text: '将二维码放入框内',
+    });
 
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
         video: { facingMode: { ideal: 'environment' } },
         audio: false,
       });
+      if (generation !== this.cameraGeneration || !this.cameraContainer) {
+        for (const track of stream.getTracks()) {
+          track.stop();
+        }
+        return;
+      }
       this.cameraStream = stream;
       video.srcObject = stream;
       await video.play();
@@ -381,13 +418,17 @@ export class InstallModal extends Modal {
       };
       tick();
     } catch (error) {
+      if (generation !== this.cameraGeneration) {
+        return;
+      }
       this.stopCamera();
       new Notice(`无法打开摄像头：${messageOf(error)}`);
-      this.setStatus('摄像头不可用，请改用拍照扫描或粘贴链接。', 'error');
+      this.setStatus('摄像头不可用，请改用拍照、选图或粘贴链接。', 'error');
     }
   }
 
   private stopCamera(): void {
+    this.cameraGeneration += 1;
     if (this.cameraTimer !== null) {
       window.clearTimeout(this.cameraTimer);
       this.cameraTimer = null;
