@@ -23,6 +23,10 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           tag="${GITHUB_REF#refs/tags/}"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Release $tag already exists; skipping."
+            exit 0
+          fi
           files=(main.js manifest.json)
           if [ -f styles.css ]; then files+=(styles.css); fi
           gh release create "$tag" --title "$tag" --draft "${files[@]}"
