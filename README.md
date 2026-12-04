@@ -10,7 +10,7 @@ Local Market Installer is an installer plugin. It reads an install link from a Q
 code or from the clipboard, downloads the selected plugin from a local market, and
 writes it into the current vault.
 
-- Scan with the phone camera, use a desktop webcam, or paste an install link.
+- Scan with the system camera, use a desktop webcam, or paste an install link.
 - Confirm the remote and local versions before installing.
 - Verify every file with SHA-256 before writing it.
 - Keep the last three plugin backups in `.obsidian/plugins/.obsidian-market/backups`.
