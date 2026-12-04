@@ -1,7 +1,7 @@
 {
   "id": "local-plugin-market",
   "name": "Local Market Installer",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "minAppVersion": "1.5.0",
   "description": "Install and update plugins from a local plugin market.",
   "author": "ekansrm",

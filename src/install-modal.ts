@@ -82,6 +82,13 @@ export class InstallModal extends Modal {
     this.renderScan();
   }
 
+  openWithLink(url: string): void {
+    this.open();
+    window.setTimeout(() => {
+      void this.handleLink(url);
+    }, 0);
+  }
+
   onClose(): void {
     this.stopCamera();
     this.contentEl.empty();
@@ -111,7 +118,7 @@ export class InstallModal extends Modal {
 
     this.contentEl.createEl('p', {
       cls: 'opm-lead',
-      text: '移动端建议用系统相机拍照，桌面端可以用摄像头实时扫描。也可以直接粘贴安装链接。',
+      text: '用系统相机扫描市场二维码会直接打开 Obsidian；也可以在这里拍照、使用摄像头或粘贴链接。',
     });
 
     const actions = this.contentEl.createDiv({ cls: 'opm-actions' });

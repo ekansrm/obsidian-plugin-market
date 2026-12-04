@@ -44,7 +44,7 @@ http://192.168.1.10:4780/i/my-plugin
 
 Open the QR code on the market page, then:
 
-- On mobile, tap **Scan photo** and use the system camera.
+- On mobile, scan the market QR code with the system camera. It opens Obsidian and continues the install. If your camera does not open Obsidian, use **Scan photo** or paste the link.
 - On desktop, use **Use camera** or paste the link.
 - Review the remote version, local version, and action (install, update, reinstall, or downgrade).
 - Confirm to install. Updates keep the existing `data.json`.

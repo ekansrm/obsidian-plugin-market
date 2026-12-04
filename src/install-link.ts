@@ -4,6 +4,8 @@ export interface InstallLink {
   rawUrl: string;
 }
 
+export const OBSIDIAN_INSTALL_ACTION = 'local-plugin-market';
+
 const PLUGIN_ID_PATTERN = /^[a-z0-9][a-z0-9-]*$/;
 
 export function parseInstallLink(input: string): InstallLink {
@@ -12,6 +14,28 @@ export function parseInstallLink(input: string): InstallLink {
     throw new Error('安装链接为空');
   }
 
+  let url: URL;
+  try {
+    url = new URL(raw);
+  } catch {
+    throw new Error('不是合法的安装链接');
+  }
+
+  if (url.protocol === 'obsidian:') {
+    if (url.hostname !== OBSIDIAN_INSTALL_ACTION) {
+      throw new Error('不是本插件的安装链接');
+    }
+    const install = url.searchParams.get('install');
+    if (!install) {
+      throw new Error('安装链接缺少 install 参数');
+    }
+    return parseHttpInstallLink(install, raw);
+  }
+
+  return parseHttpInstallLink(raw, raw);
+}
+
+function parseHttpInstallLink(raw: string, rawUrl: string): InstallLink {
   let url: URL;
   try {
     url = new URL(raw);
@@ -39,5 +63,5 @@ export function parseInstallLink(input: string): InstallLink {
   const basePath = url.pathname.slice(0, index);
   const baseUrl = `${url.origin}${basePath}`.replace(/\/+$/, '');
 
-  return { baseUrl, pluginId, rawUrl: raw };
+  return { baseUrl, pluginId, rawUrl };
 }

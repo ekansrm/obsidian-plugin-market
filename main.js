@@ -10062,12 +10062,32 @@ var import_obsidian = require("obsidian");
 var import_jsqr = __toESM(require_jsQR());
 
 // src/install-link.ts
+var OBSIDIAN_INSTALL_ACTION = "local-plugin-market";
 var PLUGIN_ID_PATTERN = /^[a-z0-9][a-z0-9-]*$/;
 function parseInstallLink(input) {
   const raw = input.trim();
   if (!raw) {
     throw new Error("\u5B89\u88C5\u94FE\u63A5\u4E3A\u7A7A");
   }
+  let url;
+  try {
+    url = new URL(raw);
+  } catch (e) {
+    throw new Error("\u4E0D\u662F\u5408\u6CD5\u7684\u5B89\u88C5\u94FE\u63A5");
+  }
+  if (url.protocol === "obsidian:") {
+    if (url.hostname !== OBSIDIAN_INSTALL_ACTION) {
+      throw new Error("\u4E0D\u662F\u672C\u63D2\u4EF6\u7684\u5B89\u88C5\u94FE\u63A5");
+    }
+    const install = url.searchParams.get("install");
+    if (!install) {
+      throw new Error("\u5B89\u88C5\u94FE\u63A5\u7F3A\u5C11 install \u53C2\u6570");
+    }
+    return parseHttpInstallLink(install, raw);
+  }
+  return parseHttpInstallLink(raw, raw);
+}
+function parseHttpInstallLink(raw, rawUrl) {
   let url;
   try {
     url = new URL(raw);
@@ -10090,7 +10110,7 @@ function parseInstallLink(input) {
   }
   const basePath = url.pathname.slice(0, index);
   const baseUrl = `${url.origin}${basePath}`.replace(/\/+$/, "");
-  return { baseUrl, pluginId, rawUrl: raw };
+  return { baseUrl, pluginId, rawUrl };
 }
 
 // src/version.ts
@@ -10210,6 +10230,12 @@ var InstallModal = class extends import_obsidian.Modal {
     this.titleEl.setText("\u626B\u7801\u5B89\u88C5\u63D2\u4EF6");
     this.renderScan();
   }
+  openWithLink(url) {
+    this.open();
+    window.setTimeout(() => {
+      void this.handleLink(url);
+    }, 0);
+  }
   onClose() {
     this.stopCamera();
     this.contentEl.empty();
@@ -10235,7 +10261,7 @@ var InstallModal = class extends import_obsidian.Modal {
     this.statusEl = null;
     this.contentEl.createEl("p", {
       cls: "opm-lead",
-      text: "\u79FB\u52A8\u7AEF\u5EFA\u8BAE\u7528\u7CFB\u7EDF\u76F8\u673A\u62CD\u7167\uFF0C\u684C\u9762\u7AEF\u53EF\u4EE5\u7528\u6444\u50CF\u5934\u5B9E\u65F6\u626B\u63CF\u3002\u4E5F\u53EF\u4EE5\u76F4\u63A5\u7C98\u8D34\u5B89\u88C5\u94FE\u63A5\u3002"
+      text: "\u7528\u7CFB\u7EDF\u76F8\u673A\u626B\u63CF\u5E02\u573A\u4E8C\u7EF4\u7801\u4F1A\u76F4\u63A5\u6253\u5F00 Obsidian\uFF1B\u4E5F\u53EF\u4EE5\u5728\u8FD9\u91CC\u62CD\u7167\u3001\u4F7F\u7528\u6444\u50CF\u5934\u6216\u7C98\u8D34\u94FE\u63A5\u3002"
     });
     const actions = this.contentEl.createDiv({ cls: "opm-actions" });
     const fileInput = actions.createEl("input");
@@ -10945,5 +10971,17 @@ var ObsidianPluginMarketPlugin = class extends import_obsidian3.Plugin {
         }
       }
     });
+    this.registerObsidianProtocolHandler(
+      OBSIDIAN_INSTALL_ACTION,
+      (params) => {
+        const install = params.install;
+        if (typeof install !== "string" || install.length === 0) {
+          return;
+        }
+        if (this.service) {
+          new InstallModal(this.app, this.service).openWithLink(install);
+        }
+      }
+    );
   }
 };
