@@ -1,0 +1,17 @@
+{
+  "name": "obsidian-plugin-market",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "build": "node dev/build.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "jsqr": "1.4.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12",
+    "obsidian": "1.16.0",
+    "typescript": "^5.9.3"
+  }
+}

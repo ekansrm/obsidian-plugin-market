@@ -1,0 +1,9 @@
+{
+  "id": "local-plugin-market",
+  "name": "Obsidian Plugin Market",
+  "version": "0.1.0",
+  "minAppVersion": "1.5.0",
+  "description": "Install and update plugins from a local Obsidian plugin market.",
+  "author": "ekansrm",
+  "isDesktopOnly": false
+}
