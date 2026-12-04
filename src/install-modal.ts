@@ -37,7 +37,7 @@ async function imageDataFromFile(file: File): Promise<ImageData | null> {
       1,
       1280 / Math.max(image.naturalWidth, image.naturalHeight, 1),
     );
-    const canvas = document.createElement('canvas');
+    const canvas = createEl('canvas');
     canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
     canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
     const context = canvas.getContext('2d', { willReadFrequently: true });
@@ -120,7 +120,7 @@ export class InstallModal extends Modal {
     fileInput.type = 'file';
     fileInput.accept = 'image/*';
     fileInput.setAttribute('capture', 'environment');
-    fileInput.style.display = 'none';
+    fileInput.addClass('opm-hidden-input');
     fileInput.addEventListener('change', () => {
       const file = fileInput.files?.[0];
       fileInput.value = '';
@@ -345,7 +345,7 @@ export class InstallModal extends Modal {
       video.srcObject = stream;
       await video.play();
 
-      const canvas = document.createElement('canvas');
+      const canvas = createEl('canvas');
       const context = canvas.getContext('2d', { willReadFrequently: true });
 
       const tick = (): void => {

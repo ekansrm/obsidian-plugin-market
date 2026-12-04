@@ -1,3 +1,7 @@
+.opm-installer-modal .opm-hidden-input {
+  display: none;
+}
+
 .opm-installer-modal .opm-lead {
   color: var(--text-muted);
   font-size: var(--font-ui-small);

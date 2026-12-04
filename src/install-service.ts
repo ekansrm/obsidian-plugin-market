@@ -261,7 +261,7 @@ export class InstallService {
   }
 
   private pluginsDir(): string {
-    return normalizePath('.obsidian/plugins');
+    return normalizePath(`${this.app.vault.configDir}/plugins`);
   }
 
   private pluginsApi(): PluginsApi | null {

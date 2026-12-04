@@ -1,5 +1,5 @@
 export async function sha256Hex(data: ArrayBuffer): Promise<string> {
-  const cryptoApi = globalThis.crypto;
+  const cryptoApi = window.crypto;
   if (!cryptoApi?.subtle) {
     throw new Error('当前环境不支持 SHA-256 校验');
   }

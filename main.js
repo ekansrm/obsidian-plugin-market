@@ -10171,7 +10171,7 @@ async function imageDataFromFile(file) {
       1,
       1280 / Math.max(image.naturalWidth, image.naturalHeight, 1)
     );
-    const canvas = document.createElement("canvas");
+    const canvas = createEl("canvas");
     canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
     canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
     const context = canvas.getContext("2d", { willReadFrequently: true });
@@ -10242,7 +10242,7 @@ var InstallModal = class extends import_obsidian.Modal {
     fileInput.type = "file";
     fileInput.accept = "image/*";
     fileInput.setAttribute("capture", "environment");
-    fileInput.style.display = "none";
+    fileInput.addClass("opm-hidden-input");
     fileInput.addEventListener("change", () => {
       var _a;
       const file = (_a = fileInput.files) == null ? void 0 : _a[0];
@@ -10446,7 +10446,7 @@ var InstallModal = class extends import_obsidian.Modal {
       this.cameraStream = stream;
       video.srcObject = stream;
       await video.play();
-      const canvas = document.createElement("canvas");
+      const canvas = createEl("canvas");
       const context = canvas.getContext("2d", { willReadFrequently: true });
       const tick = () => {
         if (!this.cameraStream) {
@@ -10522,7 +10522,7 @@ function staleFiles(previous, next) {
 
 // src/sha256.ts
 async function sha256Hex(data) {
-  const cryptoApi = globalThis.crypto;
+  const cryptoApi = window.crypto;
   if (!(cryptoApi == null ? void 0 : cryptoApi.subtle)) {
     throw new Error("\u5F53\u524D\u73AF\u5883\u4E0D\u652F\u6301 SHA-256 \u6821\u9A8C");
   }
@@ -10732,7 +10732,7 @@ var InstallService = class {
     }
   }
   pluginsDir() {
-    return (0, import_obsidian2.normalizePath)(".obsidian/plugins");
+    return (0, import_obsidian2.normalizePath)(`${this.app.vault.configDir}/plugins`);
   }
   pluginsApi() {
     const candidate = this.app.plugins;
